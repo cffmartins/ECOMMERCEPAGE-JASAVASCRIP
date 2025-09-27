@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <script>
+      class Ecommerce {
+        constructor(products, cart) {
+          this.products = [];
+          this.cart = [];
+        }
+
+        addProduct(product) {
+          this.products.push(product);
+        }
+
+        setProductPrice(productId, newPrice) {
+          const product = this.products.find(
+            (product) => product.id === productId
+          );
+          if (product) {
+            product.price = newPrice;
+          }
+        }
+
+        getAllProducts() {
+          return this.products;
+        }
+
+        getAllProductsNames() {
+          const names = this.products.map((product) => product.name);
+          return names.join(";");
+        }
+
+        getProductById(productId) {
+          return this.products.find((product) => product.id === productId);
+        }
+
+        getProductsByPrice(initialPrice, finalPrice) {
+          return this.products.filter(
+            (product) =>
+              product.price >= initialPrice && product.price <= finalPrice
+          );
+        }
+
+        addProductToCart(product) {
+          this.cart.push(product);
+        }
+
+        getCartTotalPrice(product) {
+          return this.cart.reduce((total, product) => total + product.price, 0);
+        }
+      }
+
+      const myBrand = new Ecommerce();
+    </script>
+  </body>
+</html>

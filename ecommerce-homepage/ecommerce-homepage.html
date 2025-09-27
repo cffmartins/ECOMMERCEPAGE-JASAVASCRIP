@@ -1,0 +1,164 @@
+</footer>
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ecommerce</title>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="stylesheet" href="styles/styles.css" />
+        <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+      </head>
+      <body>
+        <header class="header">
+          <div class="header__logo">
+            <i data-lucide="store"></i>
+            <span>Ecommerce</span>
+          </div>
+          <nav class="header__nav">
+            <a href="#" class="header__link">Home</a>
+            <a href="#" class="header__link">Products</a>
+            <a href="#" class="header__link">About</a>
+          </nav>
+          <button class="header__cart" aria-label="Cart">
+            <i data-lucide="shopping-cart"></i>
+            <span class="header__cart__count">0</span>
+          </button>
+          <span id="cart-total-header" class="cart-total-header"></span>
+        </header>
+        <main>
+          <section class="products__grid" id="products__grid">
+          </section>
+        </main>
+        <footer class="footer">
+          <span id="copyright"></span>
+          <i data-lucide="github"></i>
+        </footer>
+        <script>
+      // Ecommerce class
+      class Ecommerce {
+        constructor() {
+          this.products = [];
+          this.cart = [];
+        }
+        addProduct(product) {
+          this.products.push(product);
+        }
+        setProductPrice(productId, newPrice) {
+          const product = this.products.find((product) => product.id === productId);
+          if (product) product.price = newPrice;
+        }
+        getAllProducts() {
+          return this.products;
+        }
+        getAllProductsNames() {
+          return this.products.map((product) => product.title).join(';');
+        }
+        getProductById(productId) {
+          return this.products.find((product) => product.id === productId);
+        }
+        getProductsByPrice(initialPrice, finalPrice) {
+          return this.products.filter((product) => product.price >= initialPrice && product.price <= finalPrice);
+        }
+        addProductToCart(product) {
+          this.cart.push(product);
+        }
+        getCartTotalPrice() {
+          return this.cart.reduce((total, product) => total + product.price, 0);
+        }
+        getCartCount() {
+          return this.cart.length;
+        }
+      }
+      const store = new Ecommerce();
+      document.getElementById("copyright").textContent = `Copyright ${new Date().getFullYear()}`;
+
+      // load products from API and use Ecommerce class
+      fetch("https://fakestoreapi.com/products")
+        .then((res) => res.json())
+        .then((products) => {
+          products.forEach((p) => store.addProduct(p));
+          renderProducts();
+        });
+
+      function renderProducts() {
+        const grid = document.getElementById("products__grid");
+        grid.innerHTML = store.getAllProducts()
+          .map(
+            (p) => `
+              <div class="products__card">
+                <img src="${p.image}" alt="${p.title}" class="products__card__image" />
+                <div class="products__card__txt">
+                  <i data-lucide="package"></i>
+                  <h3>${p.title}</h3>
+                  <p>${p.category}</p>
+                  <span class="products__card__price">€${p.price.toFixed(2)}</span>
+                  <button class="addtocart__button" onclick="addToCart(${p.id})"><i data-lucide='shopping-bag'></i> Add to cart</button>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+        if (window.lucide) lucide.createIcons();
+      }
+
+
+      window.addToCart = function(productId) {
+        const product = store.getProductById(productId);
+        if (product) {
+          store.addProductToCart(product);
+          updateCartCount();
+          updateCartTotal();
+        }
+       
+        const userId = 1;
+        const today = new Date();
+        const dateStr = today.toISOString().split("T")[0];
+        const body = {
+          userId: userId,
+          date: dateStr,
+          products: [
+            {
+              productId: productId,
+              quantity: 1,
+            },
+          ],
+        };
+        fetch("https://fakestoreapi.com/carts/7", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        })
+          .then((res) => {
+            if (res.ok) {
+              alert("Product added to cart!");
+            } else {
+              alert("Error adding to cart.");
+            }
+          })
+          .catch(() => alert("Network error adding to cart."));
+      };
+
+      function updateCartCount() {
+        document.querySelector(".header__cart__count").textContent = store.getCartCount();
+      }
+      function updateCartTotal() {
+        let total = store.getCartTotalPrice();
+        let totalSpan = document.getElementById('cart-total-header');
+        if (totalSpan) {
+          totalSpan.textContent = `€${total.toFixed(2)}`;
+        }
+      }
+
+      
+      window.onload = function () {
+        if (window.lucide) lucide.createIcons();
+      };
+    </script>
+      </body>
+    </html>
+  </body>
+</html>
